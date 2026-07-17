@@ -5,7 +5,8 @@ from flask_cors import CORS
 
 from app.api import register_api_routes
 from app.config import AppSettings, get_settings
-from app.database import db
+from app.database import db, migrate
+from app.database.seed import register_seed_commands
 from app.middleware.error_handler import register_error_handlers
 from app.utils.logging import configure_logging
 
@@ -25,6 +26,10 @@ def create_app(settings: AppSettings | None = None) -> Flask:
     )
 
     db.init_app(app)
+    from app import models as _models
+
+    migrate.init_app(app, db)
+    register_seed_commands(app)
     register_error_handlers(app)
     register_api_routes(app, active_settings)
 

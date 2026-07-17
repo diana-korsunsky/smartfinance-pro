@@ -1,0 +1,7 @@
+This directory contains Alembic database migrations managed by Flask-Migrate.
+
+Common commands:
+
+    flask --app wsgi:app db upgrade
+    flask --app wsgi:app db current
+    flask --app wsgi:app db migrate -m "message"

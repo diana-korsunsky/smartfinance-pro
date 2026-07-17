@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import MetaData
 
@@ -13,3 +14,4 @@ NAMING_CONVENTION = {
 
 metadata = MetaData(naming_convention=NAMING_CONVENTION)
 db = SQLAlchemy(metadata=metadata)
+migrate = Migrate()
