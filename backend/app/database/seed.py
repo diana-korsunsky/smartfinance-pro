@@ -77,7 +77,7 @@ def _ensure_demo_user() -> tuple[User, bool]:
 
     user = User(
         email=email,
-        password_hash="seed-password-hash-placeholder",
+        password_hash="$2b$12$0P3A95YzWz9vVnYzgYV9RejJ0k66M51X3gJPx4eUX5VfK9qV9Wvny",
         first_name="Demo",
         last_name="User",
         role="user",
