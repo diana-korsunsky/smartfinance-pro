@@ -15,7 +15,13 @@ class Budget(UUIDPrimaryKeyMixin, TimestampMixin, db.Model):
 
     __tablename__ = "budgets"
     __table_args__ = (
-        UniqueConstraint("user_id", "category_id", "period", "start_date", name="uq_budgets_user_category_period_start"),
+        UniqueConstraint(
+            "user_id",
+            "category_id",
+            "period",
+            "start_date",
+            name="uq_budgets_user_category_period_start",
+        ),
         CheckConstraint("amount > 0", name="budget_amount_positive"),
         CheckConstraint("period in ('weekly', 'monthly', 'quarterly', 'yearly')", name="budget_period_valid"),
     )

@@ -10,6 +10,7 @@ from sqlalchemy import func, select
 
 from app.database import db
 from app.models import Account, Budget, Category, ConversationHistory, FinancialGoal, Transaction, User
+from app.security.passwords import PasswordHasher
 
 
 SeedCounts = dict[str, int]
@@ -73,11 +74,13 @@ def _ensure_demo_user() -> tuple[User, bool]:
     email = "demo@smartfinance.pro"
     user = db.session.execute(select(User).where(User.email == email)).scalar_one_or_none()
     if user:
+        if not PasswordHasher.verify_password("DemoUser123!", user.password_hash):
+            user.password_hash = PasswordHasher.hash_password("DemoUser123!")
         return user, False
 
     user = User(
         email=email,
-        password_hash="$2b$12$0P3A95YzWz9vVnYzgYV9RejJ0k66M51X3gJPx4eUX5VfK9qV9Wvny",
+        password_hash=PasswordHasher.hash_password("DemoUser123!"),
         first_name="Demo",
         last_name="User",
         role="user",
@@ -174,18 +177,106 @@ def _ensure_transactions(user: User, accounts: dict[str, Account], categories: d
         _transaction("2026-06-salary", "Main Checking", "Salary", "income", "8500.00", "2026-06-01", "Monthly salary"),
         _transaction("2026-07-salary", "Main Checking", "Salary", "income", "8500.00", "2026-07-01", "Monthly salary"),
         _transaction("2026-07-rent", "Main Checking", "Rent", "expense", "2200.00", "2026-07-02", "Apartment rent"),
-        _transaction("2026-07-groceries-1", "Main Checking", "Groceries", "expense", "186.40", "2026-07-04", "Weekly groceries"),
-        _transaction("2026-07-restaurants-1", "Travel Credit Card", "Restaurants", "expense", "78.20", "2026-07-05", "Dinner downtown"),
-        _transaction("2026-07-transport", "Main Checking", "Transportation", "expense", "132.00", "2026-07-06", "Transit pass"),
-        _transaction("2026-07-utilities", "Main Checking", "Utilities", "expense", "241.70", "2026-07-07", "Electric and water"),
-        _transaction("2026-07-entertainment", "Travel Credit Card", "Entertainment", "expense", "64.00", "2026-07-09", "Movie night"),
+        _transaction(
+            "2026-07-groceries-1",
+            "Main Checking",
+            "Groceries",
+            "expense",
+            "186.40",
+            "2026-07-04",
+            "Weekly groceries",
+        ),
+        _transaction(
+            "2026-07-restaurants-1",
+            "Travel Credit Card",
+            "Restaurants",
+            "expense",
+            "78.20",
+            "2026-07-05",
+            "Dinner downtown",
+        ),
+        _transaction(
+            "2026-07-transport",
+            "Main Checking",
+            "Transportation",
+            "expense",
+            "132.00",
+            "2026-07-06",
+            "Transit pass",
+        ),
+        _transaction(
+            "2026-07-utilities",
+            "Main Checking",
+            "Utilities",
+            "expense",
+            "241.70",
+            "2026-07-07",
+            "Electric and water",
+        ),
+        _transaction(
+            "2026-07-entertainment",
+            "Travel Credit Card",
+            "Entertainment",
+            "expense",
+            "64.00",
+            "2026-07-09",
+            "Movie night",
+        ),
         _transaction("2026-07-healthcare", "Main Checking", "Healthcare", "expense", "95.00", "2026-07-11", "Pharmacy"),
-        _transaction("2026-07-savings", "Emergency Savings", "Savings", "transfer", "900.00", "2026-07-12", "Monthly savings transfer"),
-        _transaction("2026-06-restaurants", "Travel Credit Card", "Restaurants", "expense", "412.90", "2026-06-20", "Restaurants in June"),
-        _transaction("2026-06-groceries", "Main Checking", "Groceries", "expense", "735.30", "2026-06-24", "Groceries in June"),
-        _transaction("2026-05-travel", "Travel Credit Card", "Travel", "expense", "680.00", "2026-05-18", "Weekend trip"),
-        _transaction("2026-04-restaurants", "Travel Credit Card", "Restaurants", "expense", "538.75", "2026-04-21", "Restaurants in April"),
-        _transaction("2026-03-groceries", "Main Checking", "Groceries", "expense", "702.10", "2026-03-19", "Groceries in March"),
+        _transaction(
+            "2026-07-savings",
+            "Emergency Savings",
+            "Savings",
+            "transfer",
+            "900.00",
+            "2026-07-12",
+            "Monthly savings transfer",
+        ),
+        _transaction(
+            "2026-06-restaurants",
+            "Travel Credit Card",
+            "Restaurants",
+            "expense",
+            "412.90",
+            "2026-06-20",
+            "Restaurants in June",
+        ),
+        _transaction(
+            "2026-06-groceries",
+            "Main Checking",
+            "Groceries",
+            "expense",
+            "735.30",
+            "2026-06-24",
+            "Groceries in June",
+        ),
+        _transaction(
+            "2026-05-travel",
+            "Travel Credit Card",
+            "Travel",
+            "expense",
+            "680.00",
+            "2026-05-18",
+            "Weekend trip",
+        ),
+        _transaction(
+            "2026-04-restaurants",
+            "Travel Credit Card",
+            "Restaurants",
+            "expense",
+            "538.75",
+            "2026-04-21",
+            "Restaurants in April",
+        ),
+        _transaction(
+            "2026-03-groceries",
+            "Main Checking",
+            "Groceries",
+            "expense",
+            "702.10",
+            "2026-03-19",
+            "Groceries in March",
+        ),
     ]
 
     created_count = 0

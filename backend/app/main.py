@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from flask import Flask, jsonify
+from flask import Flask
 from flask_cors import CORS
 
 from app.api import register_api_routes
@@ -8,6 +8,7 @@ from app.config import AppSettings, get_settings
 from app.database import db, migrate
 from app.database.seed import register_seed_commands
 from app.middleware.error_handler import register_error_handlers
+from app.security.jwt import configure_jwt_handlers, jwt
 from app.utils.logging import configure_logging
 
 
@@ -29,6 +30,8 @@ def create_app(settings: AppSettings | None = None) -> Flask:
     from app import models as _models
 
     migrate.init_app(app, db)
+    jwt.init_app(app)
+    configure_jwt_handlers(jwt)
     register_seed_commands(app)
     register_error_handlers(app)
     register_api_routes(app, active_settings)

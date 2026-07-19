@@ -24,6 +24,41 @@ class ApplicationError(Exception):
         self.error_code = error_code
 
 
+class ValidationAppError(ApplicationError):
+    """Raised when incoming request data is invalid."""
+
+    def __init__(self, message: str = "Request validation failed.") -> None:
+        super().__init__(message, HTTPStatus.BAD_REQUEST, "validation_error")
+
+
+class AuthenticationError(ApplicationError):
+    """Raised when credentials or authentication state are invalid."""
+
+    def __init__(self, message: str = "Authentication failed.") -> None:
+        super().__init__(message, HTTPStatus.UNAUTHORIZED, "authentication_error")
+
+
+class AuthorizationError(ApplicationError):
+    """Raised when a user does not have permission for an action."""
+
+    def __init__(self, message: str = "You do not have permission to perform this action.") -> None:
+        super().__init__(message, HTTPStatus.FORBIDDEN, "authorization_error")
+
+
+class ResourceNotFoundError(ApplicationError):
+    """Raised when a requested resource does not exist."""
+
+    def __init__(self, message: str = "Resource not found.") -> None:
+        super().__init__(message, HTTPStatus.NOT_FOUND, "not_found")
+
+
+class ConflictError(ApplicationError):
+    """Raised when a request conflicts with existing state."""
+
+    def __init__(self, message: str = "Resource already exists.") -> None:
+        super().__init__(message, HTTPStatus.CONFLICT, "conflict")
+
+
 def _error_response(message: str, status_code: int, error_code: str) -> tuple[object, int]:
     payload = {
         "error": {

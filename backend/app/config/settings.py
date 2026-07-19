@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+from datetime import timedelta
 from functools import lru_cache
 
 from dotenv import find_dotenv, load_dotenv
@@ -39,6 +40,12 @@ def _parse_csv(value: str | None, default: list[str] | None = None) -> list[str]
     return [item.strip() for item in value.split(",") if item.strip()]
 
 
+def _parse_int(value: str | None, default: int) -> int:
+    if value is None or value.strip() == "":
+        return default
+    return int(value)
+
+
 @dataclass(frozen=True)
 class AppSettings:
     """Application settings loaded from environment variables."""
@@ -50,6 +57,8 @@ class AppSettings:
     database_url: str
     cors_origins: list[str]
     gemini_api_key: str | None
+    jwt_access_token_minutes: int
+    jwt_refresh_token_days: int
     api_prefix: str = "/api/v1"
     service_name: str = "SmartFinance Pro API"
 
@@ -64,6 +73,8 @@ class AppSettings:
             database_url=_required("DATABASE_URL"),
             cors_origins=_parse_csv(os.getenv("CORS_ORIGINS"), ["http://localhost:5173"]),
             gemini_api_key=_optional("GEMINI_API_KEY"),
+            jwt_access_token_minutes=_parse_int(os.getenv("JWT_ACCESS_TOKEN_MINUTES"), 60),
+            jwt_refresh_token_days=_parse_int(os.getenv("JWT_REFRESH_TOKEN_DAYS"), 7),
         )
 
     def to_flask_config(self) -> dict[str, object]:
@@ -72,6 +83,10 @@ class AppSettings:
             "DEBUG": self.debug,
             "SECRET_KEY": self.secret_key,
             "JWT_SECRET_KEY": self.jwt_secret_key,
+            "JWT_ACCESS_TOKEN_EXPIRES": timedelta(minutes=self.jwt_access_token_minutes),
+            "JWT_REFRESH_TOKEN_EXPIRES": timedelta(days=self.jwt_refresh_token_days),
+            "JWT_TOKEN_LOCATION": ["headers"],
+            "JWT_ERROR_MESSAGE_KEY": "message",
             "SQLALCHEMY_DATABASE_URI": self.database_url,
             "SQLALCHEMY_TRACK_MODIFICATIONS": False,
             "SERVICE_NAME": self.service_name,
