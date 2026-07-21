@@ -30,6 +30,15 @@ Milestone 3 adds authentication and user management:
 - Role-ready user administration routes
 - Validation, repository layer, service layer, and focused backend tests
 
+Milestone 4 adds finance resource management:
+
+- Authenticated CRUD APIs for transactions, categories, budgets, and financial goals
+- Request validation with marshmallow schemas
+- User ownership checks for finance data
+- Repository and service layers for business logic
+- Account balance updates when transactions change
+- Focused API tests for finance workflows
+
 ## Run The Project
 
 1. Copy `.env.example` to `.env` and adjust values if needed.
@@ -71,6 +80,29 @@ docker compose exec backend flask --app wsgi:app seed demo-data
 - `GET /api/v1/users/{user_id}`
 - `PATCH /api/v1/users/{user_id}`
 - `DELETE /api/v1/users/{user_id}`
+
+## Finance Endpoints
+
+- `POST /api/v1/categories`
+- `GET /api/v1/categories`
+- `GET /api/v1/categories/{category_id}`
+- `PATCH /api/v1/categories/{category_id}`
+- `DELETE /api/v1/categories/{category_id}`
+- `POST /api/v1/transactions`
+- `GET /api/v1/transactions`
+- `GET /api/v1/transactions/{transaction_id}`
+- `PATCH /api/v1/transactions/{transaction_id}`
+- `DELETE /api/v1/transactions/{transaction_id}`
+- `POST /api/v1/budgets`
+- `GET /api/v1/budgets`
+- `GET /api/v1/budgets/{budget_id}`
+- `PATCH /api/v1/budgets/{budget_id}`
+- `DELETE /api/v1/budgets/{budget_id}`
+- `POST /api/v1/goals`
+- `GET /api/v1/goals`
+- `GET /api/v1/goals/{goal_id}`
+- `PATCH /api/v1/goals/{goal_id}`
+- `DELETE /api/v1/goals/{goal_id}`
 
 ## Backend Tests
 

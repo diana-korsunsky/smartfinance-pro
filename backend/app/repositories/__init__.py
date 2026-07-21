@@ -1,3 +1,17 @@
+from app.repositories.finance_repository import (
+    AccountRepository,
+    BudgetRepository,
+    CategoryRepository,
+    FinancialGoalRepository,
+    TransactionRepository,
+)
 from app.repositories.user_repository import UserRepository
 
-__all__ = ["UserRepository"]
+__all__ = [
+    "AccountRepository",
+    "BudgetRepository",
+    "CategoryRepository",
+    "FinancialGoalRepository",
+    "TransactionRepository",
+    "UserRepository",
+]
