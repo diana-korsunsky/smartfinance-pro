@@ -39,6 +39,15 @@ Milestone 4 adds finance resource management:
 - Account balance updates when transactions change
 - Focused API tests for finance workflows
 
+Milestone 5 adds reporting and analytics:
+
+- Monthly financial reports with income, expenses, savings rate, and top expenses
+- Category spending reports
+- Cash-flow reports with daily income and expense movement
+- Budget performance calculations
+- Financial goal progress reports
+- Spending trend analysis across rolling month windows
+
 ## Run The Project
 
 1. Copy `.env.example` to `.env` and adjust values if needed.
@@ -103,6 +112,16 @@ docker compose exec backend flask --app wsgi:app seed demo-data
 - `GET /api/v1/goals/{goal_id}`
 - `PATCH /api/v1/goals/{goal_id}`
 - `DELETE /api/v1/goals/{goal_id}`
+
+## Report Endpoints
+
+- `GET /api/v1/reports/summary`
+- `GET /api/v1/reports/monthly?year=2026&month=7`
+- `GET /api/v1/reports/categories?start_date=2026-07-01&end_date=2026-07-31&type=expense`
+- `GET /api/v1/reports/cash-flow?start_date=2026-07-01&end_date=2026-07-31`
+- `GET /api/v1/reports/budgets?year=2026&month=7`
+- `GET /api/v1/reports/goals`
+- `GET /api/v1/reports/trends?months=6&end_year=2026&end_month=7`
 
 ## Backend Tests
 
