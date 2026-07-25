@@ -280,6 +280,25 @@ class ReportService:
             )
         return sorted(performance, key=lambda item: (-item["utilization_percentage"], str(item["budget_name"])))
 
+    def _top_expenses(self, transactions: Sequence[Transaction], limit: int) -> list[dict[str, object]]:
+        expense_transactions = [
+            transaction
+            for transaction in transactions
+            if transaction.transaction_type == "expense"
+        ]
+        sorted_expenses = sorted(expense_transactions, key=lambda transaction: transaction.amount, reverse=True)
+        return [
+            {
+                "transaction_id": transaction.id,
+                "date": transaction.occurred_at.date(),
+                "description": transaction.description,
+                "merchant": transaction.merchant,
+                "category_name": transaction.category.name if transaction.category else None,
+                "amount": self._money(transaction.amount),
+            }
+            for transaction in sorted_expenses[:limit]
+        ]
+
     def _budget_summary(self, performance: Sequence[dict[str, object]]) -> dict[str, object]:
         total_budgeted = sum((item["amount"] for item in performance), Decimal("0.00"))
         total_spent = sum((item["spent"] for item in performance), Decimal("0.00"))

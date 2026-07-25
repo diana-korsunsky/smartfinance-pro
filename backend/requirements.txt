@@ -9,3 +9,4 @@ marshmallow==3.21.3
 psycopg[binary]==3.2.1
 python-dotenv==1.0.1
 gunicorn==22.0.0
+google-genai>=1.0.0,<2.0.0

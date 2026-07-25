@@ -59,6 +59,7 @@ class AppSettings:
     gemini_api_key: str | None
     jwt_access_token_minutes: int
     jwt_refresh_token_days: int
+    gemini_model: str = "gemini-2.5-flash"
     api_prefix: str = "/api/v1"
     service_name: str = "SmartFinance Pro API"
 
@@ -73,6 +74,7 @@ class AppSettings:
             database_url=_required("DATABASE_URL"),
             cors_origins=_parse_csv(os.getenv("CORS_ORIGINS"), ["http://localhost:5173"]),
             gemini_api_key=_optional("GEMINI_API_KEY"),
+            gemini_model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
             jwt_access_token_minutes=_parse_int(os.getenv("JWT_ACCESS_TOKEN_MINUTES"), 60),
             jwt_refresh_token_days=_parse_int(os.getenv("JWT_REFRESH_TOKEN_DAYS"), 7),
         )

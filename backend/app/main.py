@@ -19,6 +19,7 @@ def create_app(settings: AppSettings | None = None) -> Flask:
 
     app = Flask(__name__)
     app.config.from_mapping(active_settings.to_flask_config())
+    app.config["APP_SETTINGS"] = active_settings
 
     CORS(
         app,

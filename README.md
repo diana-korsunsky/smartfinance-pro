@@ -48,6 +48,14 @@ Milestone 5 adds reporting and analytics:
 - Financial goal progress reports
 - Spending trend analysis across rolling month windows
 
+Milestone 6 adds the autonomous finance agent:
+
+- Gemini function-calling integration through the Google Gen AI SDK
+- User-scoped finance tools for transactions, reports, budgets, goals, and forecasts
+- Multi-step tool execution loop controlled by the model
+- Conversation memory stored in PostgreSQL
+- AI chat, chat history, sessions, and SSE streaming endpoints
+
 ## Run The Project
 
 1. Copy `.env.example` to `.env` and adjust values if needed.
@@ -122,6 +130,13 @@ docker compose exec backend flask --app wsgi:app seed demo-data
 - `GET /api/v1/reports/budgets?year=2026&month=7`
 - `GET /api/v1/reports/goals`
 - `GET /api/v1/reports/trends?months=6&end_year=2026&end_month=7`
+
+## AI Agent Endpoints
+
+- `POST /api/v1/ai/chat`
+- `POST /api/v1/ai/chat/stream`
+- `GET /api/v1/ai/history?session_id={session_id}`
+- `GET /api/v1/ai/sessions`
 
 ## Backend Tests
 

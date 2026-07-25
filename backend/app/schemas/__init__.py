@@ -1,3 +1,11 @@
+from app.schemas.ai_schema import (
+    ChatHistoryQuerySchema,
+    ChatHistoryResponseSchema,
+    ChatRequestSchema,
+    ChatResponseSchema,
+    ChatSessionsResponseSchema,
+    ConversationMessageSchema,
+)
 from app.schemas.auth_schema import AuthResponseSchema, TokenPairSchema
 from app.schemas.base import BaseSchema, load_validated
 from app.schemas.finance_schema import (
@@ -50,6 +58,12 @@ __all__ = [
     "CategoryReportResponseSchema",
     "CategoryResponseSchema",
     "CategoryUpdateSchema",
+    "ChatHistoryQuerySchema",
+    "ChatHistoryResponseSchema",
+    "ChatRequestSchema",
+    "ChatResponseSchema",
+    "ChatSessionsResponseSchema",
+    "ConversationMessageSchema",
     "CreateUserSchema",
     "DateRangeQuerySchema",
     "FinancialSummaryResponseSchema",
