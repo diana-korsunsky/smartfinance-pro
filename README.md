@@ -56,6 +56,15 @@ Milestone 6 adds the autonomous finance agent:
 - Conversation memory stored in PostgreSQL
 - AI chat, chat history, sessions, and SSE streaming endpoints
 
+Milestone 7 adds the React client application:
+
+- Login and registration screens backed by JWT authentication
+- Authenticated dashboard with summary metrics, recent activity, budgets, and goals
+- Transaction, category, budget, and goal management pages
+- Report views for monthly performance, category spending, top expenses, budgets, and trends
+- AI chat workspace with POST-based SSE streaming and visible tool-call traces
+- Typed frontend services, shared auth state, reusable components, and responsive styling
+
 ## Run The Project
 
 1. Copy `.env.example` to `.env` and adjust values if needed.
@@ -137,6 +146,12 @@ docker compose exec backend flask --app wsgi:app seed demo-data
 - `POST /api/v1/ai/chat/stream`
 - `GET /api/v1/ai/history?session_id={session_id}`
 - `GET /api/v1/ai/sessions`
+
+## Frontend Checks
+
+```bash
+docker compose exec frontend npm run build
+```
 
 ## Backend Tests
 

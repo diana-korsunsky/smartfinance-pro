@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from collections.abc import Iterator
 
-from flask import Response, current_app, jsonify, request
+from flask import Response, current_app, jsonify, request, stream_with_context
 
 from app.agents import FinanceAgent
 from app.config import AppSettings
@@ -50,7 +50,7 @@ def stream_chat() -> Response:
         except Exception as exc:
             yield _sse("error", {"message": str(exc)})
 
-    return Response(event_stream(), mimetype="text/event-stream")
+    return Response(stream_with_context(event_stream()), mimetype="text/event-stream")
 
 
 def get_history() -> tuple[object, int]:
