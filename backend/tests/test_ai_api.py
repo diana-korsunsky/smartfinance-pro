@@ -90,6 +90,17 @@ class AiApiTestCase(unittest.TestCase):
         self.assertEqual(response.status_code, 401)
         self.assertEqual(response.get_json()["error"]["code"], "authentication_required")
 
+    def test_tools_endpoint_exposes_agent_contract(self) -> None:
+        response = self.client.get("/api/v1/ai/tools", headers=self.headers)
+        payload = response.get_json()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertGreaterEqual(payload["total"], 10)
+        tool_names = {tool["name"] for tool in payload["tools"]}
+        self.assertIn("search_transactions", tool_names)
+        self.assertIn("detect_overspending", tool_names)
+        self.assertTrue(all(tool["description"] for tool in payload["tools"]))
+
 
 if __name__ == "__main__":
     unittest.main()

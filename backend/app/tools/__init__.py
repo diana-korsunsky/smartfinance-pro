@@ -1,4 +1,5 @@
-"""AI function tools will be introduced in Milestone 6."""
+"""Finance agent tool registry and tool specifications."""
+
 from app.tools.finance_tools import FinanceToolRegistry
 from app.tools.tool_spec import ToolSpec
 

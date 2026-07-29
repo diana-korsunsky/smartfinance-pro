@@ -10,6 +10,7 @@ from app.config import AppSettings
 from app.controllers.request_utils import query_int
 from app.middleware.auth import get_authenticated_user
 from app.schemas import (
+    AgentToolsResponseSchema,
     ChatHistoryQuerySchema,
     ChatHistoryResponseSchema,
     ChatRequestSchema,
@@ -19,12 +20,14 @@ from app.schemas import (
     load_validated,
 )
 from app.services import ConversationService
+from app.tools import FinanceToolRegistry
 from app.tools.serialization import to_json_ready
 
 chat_response_schema = ChatResponseSchema()
 conversation_message_schema = ConversationMessageSchema(many=True)
 chat_history_response_schema = ChatHistoryResponseSchema()
 chat_sessions_response_schema = ChatSessionsResponseSchema()
+agent_tools_response_schema = AgentToolsResponseSchema()
 
 
 def chat() -> tuple[object, int]:
@@ -73,6 +76,19 @@ def list_sessions() -> tuple[object, int]:
     actor = get_authenticated_user()
     sessions = ConversationService().list_sessions(actor, query_int("limit", 20))
     return jsonify(chat_sessions_response_schema.dump({"sessions": sessions})), 200
+
+
+def list_tools() -> tuple[object, int]:
+    actor = get_authenticated_user()
+    tools = [
+        {
+            "name": tool.name,
+            "description": tool.description,
+            "parameters_json_schema": tool.parameters_json_schema,
+        }
+        for tool in FinanceToolRegistry(actor).tools()
+    ]
+    return jsonify(agent_tools_response_schema.dump({"tools": tools, "total": len(tools)})), 200
 
 
 def _agent() -> FinanceAgent:

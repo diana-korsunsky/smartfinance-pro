@@ -1,4 +1,5 @@
 from app.schemas.ai_schema import (
+    AgentToolsResponseSchema,
     ChatHistoryQuerySchema,
     ChatHistoryResponseSchema,
     ChatRequestSchema,
@@ -47,6 +48,7 @@ from app.schemas.user_schema import (
 
 __all__ = [
     "AuthResponseSchema",
+    "AgentToolsResponseSchema",
     "BaseSchema",
     "BudgetCreateSchema",
     "BudgetReportResponseSchema",

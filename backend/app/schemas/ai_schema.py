@@ -59,3 +59,14 @@ class ChatSessionSchema(BaseSchema):
 
 class ChatSessionsResponseSchema(BaseSchema):
     sessions = fields.List(fields.Nested(ChatSessionSchema))
+
+
+class AgentToolSchema(BaseSchema):
+    name = fields.String(required=True)
+    description = fields.String(required=True)
+    parameters_json_schema = fields.Dict(required=True)
+
+
+class AgentToolsResponseSchema(BaseSchema):
+    tools = fields.List(fields.Nested(AgentToolSchema))
+    total = fields.Integer(required=True)

@@ -65,6 +65,54 @@ Milestone 7 adds the React client application:
 - AI chat workspace with POST-based SSE streaming and visible tool-call traces
 - Typed frontend services, shared auth state, reusable components, and responsive styling
 
+Milestone 8 finalizes the project:
+
+- Final README, setup guide, architecture notes, API documentation, and ERD
+- Final requirement review against the original project specification
+- Additional quality tests for health checks, security, centralized errors, and AI tool contracts
+- Docker, backend test, frontend build, and hygiene verification checklist
+
+## Documentation
+
+- [Setup Guide](docs/SETUP.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [API Documentation](docs/API.md)
+- [ERD](docs/ERD.md)
+- [Demo Guide](docs/DEMO_GUIDE.md)
+- [Submission Checklist](docs/SUBMISSION_CHECKLIST.md)
+- [Final Review](docs/FINAL_REVIEW.md)
+
+## Grading Checklist
+
+| Course requirement | Project implementation |
+| --- | --- |
+| At least 10 Flask API endpoints | More than 30 meaningful endpoints across all modules |
+| PostgreSQL with at least 5 related tables | 7 core tables with foreign keys and SQLAlchemy relationships |
+| At least 8 independent Function Tools | 12 user-scoped finance tools exposed to the Gemini agent |
+| Gemini-based AI Agent | Gemini function-calling client with a multi-step agent loop |
+| Multi-step reasoning demo | See [Demo Guide](docs/DEMO_GUIDE.md) |
+| User management | Registration, login, JWT refresh, protected profile, and user administration |
+| Docker Compose | Backend, PostgreSQL, and frontend run with `docker compose up` |
+| Clean code and layered design | API, controller, service, repository, model, schema, agent, and tool layers |
+| React TypeScript UI bonus | Authenticated dashboard, management screens, reports, and AI chat |
+
+## Database Schema
+
+The full ERD is available in [docs/ERD.md](docs/ERD.md). The core schema is:
+
+```mermaid
+erDiagram
+    USERS ||--o{ ACCOUNTS : owns
+    USERS ||--o{ CATEGORIES : defines
+    USERS ||--o{ TRANSACTIONS : records
+    USERS ||--o{ BUDGETS : plans
+    USERS ||--o{ FINANCIAL_GOALS : tracks
+    USERS ||--o{ CONVERSATION_HISTORY : stores
+    ACCOUNTS ||--o{ TRANSACTIONS : contains
+    CATEGORIES ||--o{ TRANSACTIONS : classifies
+    CATEGORIES ||--o{ BUDGETS : limits
+```
+
 ## Run The Project
 
 1. Copy `.env.example` to `.env` and adjust values if needed.
@@ -146,6 +194,7 @@ docker compose exec backend flask --app wsgi:app seed demo-data
 - `POST /api/v1/ai/chat/stream`
 - `GET /api/v1/ai/history?session_id={session_id}`
 - `GET /api/v1/ai/sessions`
+- `GET /api/v1/ai/tools`
 
 ## Frontend Checks
 
@@ -159,4 +208,17 @@ docker compose exec frontend npm run build
 docker compose exec backend python -m unittest discover -s tests
 ```
 
-Full project documentation, API documentation, ERD, and final verification notes will be completed in Milestone 8.
+## Final Verification Checklist
+
+Run these commands from the project root before submission:
+
+```bash
+docker compose config --quiet
+docker compose exec backend flask --app wsgi:app db current
+docker compose exec backend python -m unittest discover -s tests
+docker compose exec frontend npm run build
+```
+
+The expected result is a valid compose configuration, Alembic version
+`20260715_0001`, passing backend tests, and a successful frontend production
+build. Open `http://localhost:5173` for the final client check.
