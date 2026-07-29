@@ -68,7 +68,7 @@ export function AuthPage() {
     <main className="auth-screen">
       <section className="auth-panel" aria-labelledby="auth-title">
         <div className="auth-intro">
-          <span className="eyebrow">Milestone 7</span>
+          <span className="eyebrow">Final Project</span>
           <h1 id="auth-title">SmartFinance Pro</h1>
           <p>AI-powered finance management with protected data workflows and real-time assistant responses.</p>
         </div>
