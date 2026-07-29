@@ -93,7 +93,9 @@ repository and service.
 | 5 | `2dd6a25` | Reports, statistics, analytics, financial calculations |
 | 6 | `2d9c7cd` | Gemini agent, function tools, memory, SSE backend |
 | 7 | `dcc66e1` | React dashboard, management pages, reports, AI chat, SSE client |
-| 8 | final submission commit | Documentation, ERD, final review, quality tests, verification |
+| 8 | `fae4798` | Documentation, ERD, final review, quality tests, verification |
+| Final polish | `21b8fef` | Auth validation and account selector improvements |
+| Final polish | `01c52a2` | Transaction editing, Gemini model update, project team README |
 
 ## Final Verification Commands
 
