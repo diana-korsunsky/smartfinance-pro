@@ -116,6 +116,8 @@ export type TransactionCreatePayload = {
   notes?: string | null;
 };
 
+export type TransactionUpdatePayload = Partial<TransactionCreatePayload>;
+
 export type CategoryCreatePayload = {
   name: string;
   category_type: TransactionType;

@@ -22,7 +22,7 @@ For live Gemini responses, add a real key to `.env`:
 
 ```env
 GEMINI_API_KEY=your_key_here
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 Restart the backend after editing `.env`:

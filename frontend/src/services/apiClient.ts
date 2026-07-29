@@ -17,6 +17,7 @@ import type {
   SpendingTrendReport,
   Transaction,
   TransactionCreatePayload,
+  TransactionUpdatePayload,
   TransactionType,
   User
 } from "../types/api";
@@ -176,6 +177,14 @@ export const financeApi = {
   createTransaction(token: string, payload: TransactionCreatePayload) {
     return request<{ transaction: Transaction }>("/transactions", {
       method: "POST",
+      token,
+      body: payload
+    });
+  },
+
+  updateTransaction(token: string, transactionId: string, payload: TransactionUpdatePayload) {
+    return request<{ transaction: Transaction }>(`/transactions/${transactionId}`, {
+      method: "PATCH",
       token,
       body: payload
     });

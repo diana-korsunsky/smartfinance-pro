@@ -409,6 +409,12 @@ button:focus-visible {
   gap: 10px;
 }
 
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .primary-button,
 .secondary-button,
 .ghost-button,
@@ -560,7 +566,7 @@ input[aria-invalid="true"] {
 }
 
 .table-row--actions {
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
 }
 
 .table-row strong,

@@ -2,6 +2,11 @@
 
 Production-oriented university project for an AI Agents in Python course.
 
+## Project Team
+
+- Zohar Heller
+- Diana Korsunsky
+
 This repository is built in 8 milestones.
 
 Milestone 1 provides the runnable foundation:

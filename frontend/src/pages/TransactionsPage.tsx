@@ -7,16 +7,18 @@ import { financeApi } from "../services/apiClient";
 import type { Account, Category, Transaction, TransactionType } from "../types/api";
 import { formatDate, formatMoney, toDateTimeLocalValue } from "../utils/formatters";
 
-const initialForm = {
-  account_id: "",
-  category_id: "",
-  transaction_type: "expense" as TransactionType,
-  amount: "",
-  currency: "USD",
-  occurred_at: toDateTimeLocalValue(),
-  description: "",
-  merchant: ""
-};
+function createTransactionForm(accountId = "", currency = "USD") {
+  return {
+    account_id: accountId,
+    category_id: "",
+    transaction_type: "expense" as TransactionType,
+    amount: "",
+    currency,
+    occurred_at: toDateTimeLocalValue(),
+    description: "",
+    merchant: ""
+  };
+}
 
 export function TransactionsPage() {
   const { token } = useAuth();
@@ -24,7 +26,8 @@ export function TransactionsPage() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [filter, setFilter] = useState<"all" | TransactionType>("all");
-  const [form, setForm] = useState(initialForm);
+  const [form, setForm] = useState(() => createTransactionForm());
+  const [editingTransactionId, setEditingTransactionId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -78,7 +81,7 @@ export function TransactionsPage() {
     setSaving(true);
     setError(null);
     try {
-      await financeApi.createTransaction(token, {
+      const payload = {
         account_id: form.account_id,
         category_id: form.category_id || null,
         transaction_type: form.transaction_type,
@@ -87,14 +90,42 @@ export function TransactionsPage() {
         occurred_at: form.occurred_at,
         description: form.description,
         merchant: form.merchant || null
-      });
-      setForm({ ...initialForm, account_id: form.account_id });
+      };
+
+      if (editingTransactionId) {
+        await financeApi.updateTransaction(token, editingTransactionId, payload);
+      } else {
+        await financeApi.createTransaction(token, payload);
+      }
+
+      resetTransactionForm(form.account_id, form.currency);
       await loadTransactions();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Unable to save transaction.");
     } finally {
       setSaving(false);
     }
+  }
+
+  function handleEdit(transaction: Transaction) {
+    setError(null);
+    setEditingTransactionId(transaction.id);
+    setForm({
+      account_id: transaction.account_id,
+      category_id: transaction.category_id ?? "",
+      transaction_type: transaction.transaction_type,
+      amount: transaction.amount,
+      currency: transaction.currency,
+      occurred_at: toDateTimeLocalValue(new Date(transaction.occurred_at)),
+      description: transaction.description,
+      merchant: transaction.merchant ?? ""
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function resetTransactionForm(accountId = form.account_id, currency = form.currency) {
+    setEditingTransactionId(null);
+    setForm(createTransactionForm(accountId, currency));
   }
 
   async function handleDelete(transactionId: string) {
@@ -104,6 +135,9 @@ export function TransactionsPage() {
     setError(null);
     try {
       await financeApi.deleteTransaction(token, transactionId);
+      if (editingTransactionId === transactionId) {
+        resetTransactionForm();
+      }
       await loadTransactions();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Unable to delete transaction.");
@@ -127,7 +161,7 @@ export function TransactionsPage() {
 
       <section className="content-grid content-grid--wide-right">
         <form className="form-card" onSubmit={handleSubmit}>
-          <h2>Add transaction</h2>
+          <h2>{editingTransactionId ? "Edit transaction" : "Add transaction"}</h2>
           <label>
             Account
             <select
@@ -232,9 +266,16 @@ export function TransactionsPage() {
               onChange={(event) => setForm((current) => ({ ...current, merchant: event.target.value }))}
             />
           </label>
-          <button type="submit" className="primary-button" disabled={saving}>
-            {saving ? "Saving" : "Save transaction"}
-          </button>
+          <div className="form-actions">
+            <button type="submit" className="primary-button" disabled={saving}>
+              {saving ? "Saving" : editingTransactionId ? "Save changes" : "Save transaction"}
+            </button>
+            {editingTransactionId ? (
+              <button type="button" className="secondary-button" onClick={() => resetTransactionForm()}>
+                Cancel
+              </button>
+            ) : null}
+          </div>
         </form>
 
         <article className="panel">
@@ -255,6 +296,9 @@ export function TransactionsPage() {
                 <span className={`amount amount--${transaction.transaction_type}`}>
                   {formatMoney(transaction.amount, transaction.currency)}
                 </span>
+                <button type="button" className="secondary-button" onClick={() => handleEdit(transaction)}>
+                  Edit
+                </button>
                 <button type="button" className="icon-button" onClick={() => handleDelete(transaction.id)}>
                   Delete
                 </button>
