@@ -1,10 +1,11 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { DataState } from "../components/DataState";
+import { MessageContent } from "../components/MessageContent";
 import { PageHeader } from "../components/PageHeader";
 import { useAuth } from "../hooks/useAuth";
 import { aiApi } from "../services/apiClient";
-import type { ChatSession } from "../types/api";
+import type { ChatMessage, ChatSession } from "../types/api";
 import { formatDate } from "../utils/formatters";
 
 type UiMessage = {
@@ -23,6 +24,7 @@ export function AiChatPage() {
   const [loadingSessions, setLoadingSessions] = useState(true);
   const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const messageEndRef = useRef<HTMLDivElement | null>(null);
 
   async function loadSessions() {
     if (!token) {
@@ -43,15 +45,20 @@ export function AiChatPage() {
     loadSessions();
   }, [token]);
 
+  useEffect(() => {
+    messageEndRef.current?.scrollIntoView({ behavior: streaming ? "smooth" : "auto", block: "end" });
+  }, [messages, toolCalls.length, streaming]);
+
   async function loadHistory(nextSessionId: string) {
     if (!token) {
       return;
     }
     setError(null);
     const response = await aiApi.getHistory(token, nextSessionId);
+    const historyMessages = response.messages;
     setSessionId(nextSessionId);
     setMessages(
-      response.messages
+      historyMessages
         .filter((item) => item.message_role !== "tool")
         .map((item) => ({
           id: item.id,
@@ -59,6 +66,7 @@ export function AiChatPage() {
           content: item.content
         }))
     );
+    setToolCalls(extractToolCallsFromHistory(historyMessages));
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -162,15 +170,18 @@ export function AiChatPage() {
             {messages.map((item) => (
               <article className={`message-bubble message-bubble--${item.role}`} key={item.id}>
                 <span>{item.role}</span>
-                <p>{item.content || (streaming && item.role === "assistant" ? "Thinking..." : "")}</p>
+                <MessageContent content={item.content} fallback={streaming && item.role === "assistant" ? "Thinking..." : ""} />
               </article>
             ))}
+            <div ref={messageEndRef} />
           </div>
 
           {toolCalls.length > 0 ? (
             <div className="tool-call-strip" aria-label="Tool calls">
+              <strong>Tool steps</strong>
               {toolCalls.map((toolCall, index) => (
                 <span key={`${String(toolCall.name ?? "tool")}-${index}`}>
+                  <small>{index + 1}</small>
                   {String(toolCall.name ?? "tool")}
                 </span>
               ))}
@@ -200,4 +211,13 @@ function createId(): string {
   return typeof crypto !== "undefined" && "randomUUID" in crypto
     ? crypto.randomUUID()
     : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+function extractToolCallsFromHistory(messages: ChatMessage[]): Record<string, unknown>[] {
+  return messages
+    .filter((item) => item.message_role === "tool")
+    .map((item) => ({
+      name: item.tool_name ?? "tool",
+      arguments: item.metadata_json?.["arguments"] ?? null
+    }));
 }
