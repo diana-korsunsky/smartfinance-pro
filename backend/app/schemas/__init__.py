@@ -10,6 +10,7 @@ from app.schemas.ai_schema import (
 from app.schemas.auth_schema import AuthResponseSchema, TokenPairSchema
 from app.schemas.base import BaseSchema, load_validated
 from app.schemas.finance_schema import (
+    AccountResponseSchema,
     BudgetCreateSchema,
     BudgetResponseSchema,
     BudgetUpdateSchema,
@@ -49,6 +50,7 @@ from app.schemas.user_schema import (
 __all__ = [
     "AuthResponseSchema",
     "AgentToolsResponseSchema",
+    "AccountResponseSchema",
     "BaseSchema",
     "BudgetCreateSchema",
     "BudgetReportResponseSchema",

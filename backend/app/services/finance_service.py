@@ -15,6 +15,57 @@ from app.repositories.finance_repository import (
 )
 
 
+class AccountService:
+    """Application service for account lookup and first-run account provisioning."""
+
+    default_account_name = "Personal Cash"
+
+    def __init__(self, account_repository: AccountRepository | None = None) -> None:
+        self.account_repository = account_repository or AccountRepository()
+
+    def list_accounts(
+        self,
+        actor: User,
+        limit: int = 50,
+        offset: int = 0,
+        include_inactive: bool = False,
+    ) -> tuple[Sequence[Account], int]:
+        self.ensure_default_account(actor)
+        normalized_limit = min(max(limit, 1), 100)
+        normalized_offset = max(offset, 0)
+        accounts = self.account_repository.list_for_user(
+            actor.id,
+            normalized_limit,
+            normalized_offset,
+            include_inactive,
+        )
+        total = self.account_repository.count_for_user(actor.id, include_inactive)
+        return accounts, total
+
+    def ensure_default_account(self, actor: User) -> Account:
+        if self.account_repository.count_for_user(actor.id) > 0:
+            return self.account_repository.list_for_user(actor.id, limit=1, offset=0)[0]
+
+        existing = self.account_repository.get_by_name_for_user(self.default_account_name, actor.id)
+        if existing:
+            existing.is_active = True
+            self.account_repository.commit()
+            return existing
+
+        account = Account(
+            user_id=actor.id,
+            name=self.default_account_name,
+            account_type="cash",
+            currency="USD",
+            initial_balance=Decimal("0.00"),
+            current_balance=Decimal("0.00"),
+            is_active=True,
+        )
+        self.account_repository.add(account)
+        self.account_repository.commit()
+        return account
+
+
 class CategoryService:
     """Application service for user transaction categories."""
 

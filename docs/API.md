@@ -84,6 +84,15 @@ Role-ready routes are available for future admin workflows.
 | PATCH | `/users/{user_id}` | Yes | Update a user |
 | DELETE | `/users/{user_id}` | Admin | Deactivate a user |
 
+## Accounts
+
+| Method | Endpoint | Auth | Description |
+| --- | --- | --- | --- |
+| GET | `/accounts` | Yes | List user-owned active accounts |
+
+The first account is provisioned automatically for new users so transactions can
+be created from the frontend without copying database IDs.
+
 ## Categories
 
 | Method | Endpoint | Auth | Description |

@@ -171,6 +171,16 @@ class FinanceApiTestCase(unittest.TestCase):
         self.assertEqual(delete_response.status_code, 200)
         self.assertEqual(self._fresh_account_balance(), Decimal("1000.00"))
 
+    def test_accounts_endpoint_lists_user_accounts(self) -> None:
+        response = self.client.get("/api/v1/accounts", headers=self.headers)
+        payload = response.get_json()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertGreaterEqual(payload["pagination"]["total"], 2)
+        account_names = {account["name"] for account in payload["accounts"]}
+        self.assertIn("Personal Cash", account_names)
+        self.assertIn("Main Checking", account_names)
+
     def test_transaction_rejects_foreign_account(self) -> None:
         other_user = User(
             email="other@example.com",

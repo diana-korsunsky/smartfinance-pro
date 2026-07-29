@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from flask import Flask
 
+from app.api.accounts import accounts_blueprint
 from app.api.ai import ai_blueprint
 from app.api.auth import auth_blueprint
 from app.api.budgets import budgets_blueprint
@@ -16,6 +17,7 @@ from app.config import AppSettings
 
 def register_api_routes(app: Flask, settings: AppSettings) -> None:
     """Register versioned API blueprints."""
+    app.register_blueprint(accounts_blueprint, url_prefix=f"{settings.api_prefix}/accounts")
     app.register_blueprint(ai_blueprint, url_prefix=f"{settings.api_prefix}/ai")
     app.register_blueprint(auth_blueprint, url_prefix=f"{settings.api_prefix}/auth")
     app.register_blueprint(budgets_blueprint, url_prefix=f"{settings.api_prefix}/budgets")

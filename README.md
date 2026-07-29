@@ -157,6 +157,7 @@ docker compose exec backend flask --app wsgi:app seed demo-data
 
 ## Finance Endpoints
 
+- `GET /api/v1/accounts`
 - `POST /api/v1/categories`
 - `GET /api/v1/categories`
 - `GET /api/v1/categories/{category_id}`

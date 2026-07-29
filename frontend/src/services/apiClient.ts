@@ -1,5 +1,6 @@
 import { environment } from "../config/environment";
 import type {
+  Account,
   AuthResponse,
   Budget,
   BudgetCreatePayload,
@@ -158,6 +159,13 @@ export const authApi = {
 };
 
 export const financeApi = {
+  listAccounts(token: string) {
+    return request<{ accounts: Account[]; pagination: { total: number } }>("/accounts", {
+      token,
+      query: { limit: 100 }
+    });
+  },
+
   listTransactions(token: string, query: Record<string, string | number | undefined> = {}) {
     return request<{ transactions: Transaction[]; pagination: { total: number } }>("/transactions", {
       token,

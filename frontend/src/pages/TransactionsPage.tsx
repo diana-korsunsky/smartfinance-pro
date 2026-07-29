@@ -4,7 +4,7 @@ import { DataState } from "../components/DataState";
 import { PageHeader } from "../components/PageHeader";
 import { useAuth } from "../hooks/useAuth";
 import { financeApi } from "../services/apiClient";
-import type { Category, Transaction, TransactionType } from "../types/api";
+import type { Account, Category, Transaction, TransactionType } from "../types/api";
 import { formatDate, formatMoney, toDateTimeLocalValue } from "../utils/formatters";
 
 const initialForm = {
@@ -20,6 +20,7 @@ const initialForm = {
 
 export function TransactionsPage() {
   const { token } = useAuth();
+  const [accounts, setAccounts] = useState<Account[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [filter, setFilter] = useState<"all" | TransactionType>("all");
@@ -35,12 +36,23 @@ export function TransactionsPage() {
     setLoading(true);
     setError(null);
     try {
-      const [transactionResponse, categoryResponse] = await Promise.all([
+      const [accountResponse, transactionResponse, categoryResponse] = await Promise.all([
+        financeApi.listAccounts(token),
         financeApi.listTransactions(token, filter === "all" ? {} : { type: filter }),
         financeApi.listCategories(token)
       ]);
+      setAccounts(accountResponse.accounts);
       setTransactions(transactionResponse.transactions);
       setCategories(categoryResponse.categories);
+      setForm((current) =>
+        current.account_id || accountResponse.accounts.length === 0
+          ? current
+          : {
+              ...current,
+              account_id: accountResponse.accounts[0].id,
+              currency: accountResponse.accounts[0].currency
+            }
+      );
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Unable to load transactions.");
     } finally {
@@ -56,6 +68,7 @@ export function TransactionsPage() {
     () => categories.filter((category) => category.category_type === form.transaction_type && category.is_active),
     [categories, form.transaction_type]
   );
+  const accountOptions = useMemo(() => accounts.filter((account) => account.is_active), [accounts]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -116,12 +129,28 @@ export function TransactionsPage() {
         <form className="form-card" onSubmit={handleSubmit}>
           <h2>Add transaction</h2>
           <label>
-            Account ID
-            <input
+            Account
+            <select
               required
               value={form.account_id}
-              onChange={(event) => setForm((current) => ({ ...current, account_id: event.target.value }))}
-            />
+              onChange={(event) => {
+                const selectedAccount = accountOptions.find((account) => account.id === event.target.value);
+                setForm((current) => ({
+                  ...current,
+                  account_id: event.target.value,
+                  currency: selectedAccount?.currency ?? current.currency
+                }));
+              }}
+            >
+              <option value="" disabled>
+                Select account
+              </option>
+              {accountOptions.map((account) => (
+                <option key={account.id} value={account.id}>
+                  {account.name} · {account.account_type} · {formatMoney(account.current_balance, account.currency)}
+                </option>
+              ))}
+            </select>
           </label>
           <div className="field-grid field-grid--two">
             <label>

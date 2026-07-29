@@ -8,6 +8,7 @@ from app.middleware.error_handler import AuthenticationError, ConflictError
 from app.models import User
 from app.repositories import UserRepository
 from app.security.passwords import PasswordHasher
+from app.services.finance_service import AccountService
 
 
 @dataclass(frozen=True)
@@ -44,6 +45,7 @@ class AuthService:
         )
         self.user_repository.add(user)
         self.user_repository.commit()
+        AccountService().ensure_default_account(user)
         return AuthResult(user=user, tokens=self._create_tokens(user))
 
     def login(self, data: dict[str, object]) -> AuthResult:

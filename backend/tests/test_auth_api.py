@@ -84,6 +84,43 @@ class AuthApiTestCase(unittest.TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertEqual(response.get_json()["error"]["code"], "validation_error")
 
+    def test_registration_rejects_password_without_uppercase(self) -> None:
+        response = self.client.post(
+            "/api/v1/auth/register",
+            json={
+                "email": "lowercase@example.com",
+                "password": "strongpass123",
+                "first_name": "Lower",
+                "last_name": "Case",
+            },
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("uppercase", response.get_json()["error"]["message"])
+
+    def test_registration_rejects_invalid_email_and_blank_name(self) -> None:
+        response = self.client.post(
+            "/api/v1/auth/register",
+            json={
+                "email": "not-an-email",
+                "password": "StrongPass123",
+                "first_name": " ",
+                "last_name": "Student",
+            },
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.get_json()["error"]["code"], "validation_error")
+
+    def test_login_rejects_empty_password_input(self) -> None:
+        response = self.client.post(
+            "/api/v1/auth/login",
+            json={"email": "student@example.com", "password": ""},
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.get_json()["error"]["code"], "validation_error")
+
 
 if __name__ == "__main__":
     unittest.main()

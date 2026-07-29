@@ -9,6 +9,14 @@ PASSWORD_MAX_LENGTH = 128
 VALID_ROLES = ("user", "admin")
 
 
+def _validate_display_name(value: str) -> None:
+    cleaned_value = value.strip()
+    if len(cleaned_value) < 2:
+        raise ValidationError("Name must contain at least two non-space characters.")
+    if len(cleaned_value) > 100:
+        raise ValidationError("Name cannot be longer than 100 characters.")
+
+
 class UserResponseSchema(BaseSchema):
     id = fields.String(required=True)
     email = fields.Email(required=True)
@@ -27,8 +35,8 @@ class RegisterSchema(BaseSchema):
         load_only=True,
         validate=validate.Length(min=PASSWORD_MIN_LENGTH, max=PASSWORD_MAX_LENGTH),
     )
-    first_name = fields.String(required=True, validate=validate.Length(min=1, max=100))
-    last_name = fields.String(required=True, validate=validate.Length(min=1, max=100))
+    first_name = fields.String(required=True, validate=_validate_display_name)
+    last_name = fields.String(required=True, validate=_validate_display_name)
 
     @validates("password")
     def validate_password(self, value: str) -> None:
@@ -37,7 +45,11 @@ class RegisterSchema(BaseSchema):
 
 class LoginSchema(BaseSchema):
     email = fields.Email(required=True)
-    password = fields.String(required=True, load_only=True)
+    password = fields.String(
+        required=True,
+        load_only=True,
+        validate=validate.Length(min=1, max=PASSWORD_MAX_LENGTH),
+    )
 
 
 class CreateUserSchema(RegisterSchema):
@@ -48,8 +60,8 @@ class CreateUserSchema(RegisterSchema):
 class UpdateUserSchema(BaseSchema):
     email = fields.Email()
     password = fields.String(load_only=True, validate=validate.Length(min=PASSWORD_MIN_LENGTH, max=PASSWORD_MAX_LENGTH))
-    first_name = fields.String(validate=validate.Length(min=1, max=100))
-    last_name = fields.String(validate=validate.Length(min=1, max=100))
+    first_name = fields.String(validate=_validate_display_name)
+    last_name = fields.String(validate=_validate_display_name)
     role = fields.String(validate=validate.OneOf(VALID_ROLES))
     is_active = fields.Boolean()
 
@@ -61,8 +73,8 @@ class UpdateUserSchema(BaseSchema):
 class ProfileUpdateSchema(BaseSchema):
     email = fields.Email()
     password = fields.String(load_only=True, validate=validate.Length(min=PASSWORD_MIN_LENGTH, max=PASSWORD_MAX_LENGTH))
-    first_name = fields.String(validate=validate.Length(min=1, max=100))
-    last_name = fields.String(validate=validate.Length(min=1, max=100))
+    first_name = fields.String(validate=_validate_display_name)
+    last_name = fields.String(validate=_validate_display_name)
 
     @validates("password")
     def validate_password(self, value: str) -> None:
@@ -70,7 +82,11 @@ class ProfileUpdateSchema(BaseSchema):
 
 
 def _validate_password_strength(value: str) -> None:
-    has_letter = any(character.isalpha() for character in value)
-    has_number = any(character.isdigit() for character in value)
-    if not has_letter or not has_number:
-        raise ValidationError("Password must contain at least one letter and one number.")
+    if any(character.isspace() for character in value):
+        raise ValidationError("Password cannot contain spaces.")
+    if not any(character.islower() for character in value):
+        raise ValidationError("Password must contain at least one lowercase letter.")
+    if not any(character.isupper() for character in value):
+        raise ValidationError("Password must contain at least one uppercase letter.")
+    if not any(character.isdigit() for character in value):
+        raise ValidationError("Password must contain at least one number.")

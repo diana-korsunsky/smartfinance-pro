@@ -486,6 +486,49 @@ button:focus-visible {
   padding: 10px 12px;
 }
 
+.form-error ul {
+  margin: 7px 0 0;
+  padding-left: 18px;
+}
+
+input[aria-invalid="true"] {
+  border-color: #c96a52;
+  box-shadow: 0 0 0 3px rgba(201, 106, 82, 0.14);
+}
+
+.password-rules {
+  display: grid;
+  gap: 7px;
+  margin: -2px 0 2px;
+  padding: 0;
+  color: #66746e;
+  font-size: 0.84rem;
+  list-style: none;
+}
+
+.password-rule {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.password-rule::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #c96a52;
+  content: "";
+  flex: 0 0 auto;
+}
+
+.password-rule--passed {
+  color: #2f725c;
+}
+
+.password-rule--passed::before {
+  background: #2f725c;
+}
+
 .data-state {
   margin-bottom: 12px;
   color: #4e5d57;

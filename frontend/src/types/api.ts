@@ -30,6 +30,19 @@ export type AuthResponse = {
 
 export type TransactionType = "income" | "expense";
 
+export type Account = {
+  id: string;
+  user_id: string;
+  name: string;
+  account_type: string;
+  currency: string;
+  initial_balance: Money;
+  current_balance: Money;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
 export type Category = {
   id: string;
   user_id: string;

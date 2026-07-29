@@ -12,6 +12,14 @@ from app.models import Account, Budget, Category, FinancialGoal, Transaction
 class AccountRepository:
     """Database access for user-owned accounts."""
 
+    def add(self, account: Account) -> Account:
+        db.session.add(account)
+        db.session.flush()
+        return account
+
+    def commit(self) -> None:
+        db.session.commit()
+
     def get_active_for_user(self, account_id: str, user_id: str) -> Account | None:
         statement = select(Account).where(
             Account.id == account_id,
@@ -19,6 +27,32 @@ class AccountRepository:
             Account.is_active.is_(True),
         )
         return db.session.execute(statement).scalar_one_or_none()
+
+    def get_by_name_for_user(self, name: str, user_id: str) -> Account | None:
+        statement = select(Account).where(
+            Account.user_id == user_id,
+            func.lower(Account.name) == name.strip().lower(),
+        )
+        return db.session.execute(statement).scalar_one_or_none()
+
+    def list_for_user(
+        self,
+        user_id: str,
+        limit: int,
+        offset: int,
+        include_inactive: bool = False,
+    ) -> Sequence[Account]:
+        statement = select(Account).where(Account.user_id == user_id)
+        if not include_inactive:
+            statement = statement.where(Account.is_active.is_(True))
+        statement = statement.order_by(Account.name.asc()).limit(limit).offset(offset)
+        return db.session.execute(statement).scalars().all()
+
+    def count_for_user(self, user_id: str, include_inactive: bool = False) -> int:
+        statement = select(func.count()).select_from(Account).where(Account.user_id == user_id)
+        if not include_inactive:
+            statement = statement.where(Account.is_active.is_(True))
+        return int(db.session.execute(statement).scalar_one())
 
 
 class CategoryRepository:

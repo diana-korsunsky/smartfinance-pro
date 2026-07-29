@@ -18,6 +18,19 @@ class PaginationSchema(BaseSchema):
     total = fields.Integer(required=True)
 
 
+class AccountResponseSchema(BaseSchema):
+    id = fields.String(required=True)
+    user_id = fields.String(required=True)
+    name = fields.String(required=True)
+    account_type = fields.String(required=True)
+    currency = fields.String(required=True)
+    initial_balance = fields.Decimal(as_string=True, places=2)
+    current_balance = fields.Decimal(as_string=True, places=2)
+    is_active = fields.Boolean(required=True)
+    created_at = fields.DateTime(format="iso")
+    updated_at = fields.DateTime(format="iso")
+
+
 class CategoryCreateSchema(BaseSchema):
     name = fields.String(required=True, validate=validate.Length(min=1, max=120))
     category_type = fields.String(required=True, validate=validate.OneOf(TRANSACTION_TYPES))
